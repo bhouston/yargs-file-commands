@@ -442,10 +442,8 @@ describe('buildSegmentTree edge cases', () => {
     expect(typeof commandModule.handler).toBe('function');
 
     // Verify handler is async (returns a Promise)
-    if (commandModule.handler) {
-      const result = commandModule.handler({} as ArgumentsCamelCase<Record<string, unknown>>);
-      expect(result).toBeInstanceOf(Promise);
-    }
+    const result = commandModule.handler({} as ArgumentsCamelCase<Record<string, unknown>>);
+    expect(result).toBeInstanceOf(Promise);
   });
 
   it('should handle very deeply nested command structures', () => {

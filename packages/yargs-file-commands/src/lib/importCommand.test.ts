@@ -329,9 +329,7 @@ export const command = 'test';`,
       expect(typeof command.handler).toBe('function');
 
       // Verify the null handler can be called and doesn't throw
-      if (command.handler) {
-        await expect(command.handler({} as ArgumentsCamelCase<Record<string, unknown>>)).resolves.toBeUndefined();
-      }
+      await expect(command.handler({} as ArgumentsCamelCase<Record<string, unknown>>)).resolves.toBeUndefined();
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }

@@ -70,7 +70,7 @@ function insertIntoTree(treeNodes: CommandTreeNode[], command: Command, depth: n
 
   // If this is the last segment, create a leaf node
   if (depth === command.segments.length - 1) {
-    if (currentSegment == null) {
+    if (!currentSegment) {
       treeNodes.push({
         type: 'leaf',
         segmentName: currentSegmentName,
@@ -87,7 +87,7 @@ function insertIntoTree(treeNodes: CommandTreeNode[], command: Command, depth: n
   }
 
   // Creating or ensuring we have an internal node
-  if (currentSegment == null) {
+  if (!currentSegment) {
     currentSegment = {
       type: 'internal',
       segmentName: currentSegmentName,
@@ -134,7 +134,7 @@ export const createCommand = async (
   }
 
   const name = treeNode.segmentName;
-  const definition = await treeNode.definition?.load();
+  const definition: Partial<CommandModule> | undefined = await treeNode.definition?.load();
   if (definition !== undefined && definition.handler !== undefined && definition.handler !== noopHandler) {
     throw new Error(
       `Conflict: ${name} is both a directory and a command. ${treeNode.definition?.fullPath} is at the path of ` +
