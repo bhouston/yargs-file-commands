@@ -5,7 +5,7 @@ description: How directory and dotted file names map to Yargs commands, plus def
 
 # File conventions
 
-Directories and dots separate command segments. A `command` segment is omitted, so `db/migration/command.ts` defines `db migration`.
+Directories and dots separate command segments. A `command` segment is omitted, so `db/migration/command.ts` defines `db migration`. A top-level `command.ts` leaves no command name and is rejected. Use `$default.ts` for the default command.
 
 | File                      | Command         |
 | ------------------------- | --------------- |
