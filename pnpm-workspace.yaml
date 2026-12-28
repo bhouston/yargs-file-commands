@@ -15,3 +15,5 @@ allowBuilds:
 minimumReleaseAgeExclude:
   - '@clidoc/core@1.1.0'
   - '@clidoc/yargs@1.1.0'
+  - '@rattlescript/cli@0.0.16'
+  - '@rattlescript/core@0.0.16'
