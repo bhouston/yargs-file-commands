@@ -84,6 +84,15 @@ export async function extractPositionalsFromBuilder(builder: CommandBuilder | un
 }
 
 /**
+ * @ensures result.length <= registered.length
+ * @ensures result.every(name => !declared.includes(name) && registered.includes(name))
+ * @ensures registered.every(name => declared.includes(name) || result.includes(name))
+ */
+function missingPositionals(registered: readonly string[], declared: readonly string[]): string[] {
+  return registered.filter((name) => !declared.includes(name));
+}
+
+/**
  * Validates that positional arguments registered in the builder match
  * those declared in the command string.
  *
@@ -111,7 +120,7 @@ export async function validatePositionals(commandModule: CommandModule, filePath
   }
 
   // Check if all builder positionals are in command string
-  const missingInCommandString = builderPositionals.filter((pos) => !commandStringPositionals.includes(pos));
+  const missingInCommandString = missingPositionals(builderPositionals, commandStringPositionals);
 
   if (missingInCommandString.length > 0) {
     throw new Error(

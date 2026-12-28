@@ -16,13 +16,13 @@ export interface ScanDirectoryOptions {
 }
 
 /**
- * System-level ignore patterns that ALWAYS apply regardless of user configuration.
- * These patterns match system files and hidden files that should never be treated as command files.
- * This ensures compatibility across macOS (.DS_Store), Linux, and Windows.
+ * Check the entry itself at every depth, before applying optional path filters.
+ * @ensures result === name.startsWith('.')
+ * @ensures !result || name.length > 0
  */
-const SYSTEM_IGNORE_PATTERNS: readonly RegExp[] = [
-  /^[.].*/, // Any file or directory starting with a dot (hidden files)
-] as const;
+function isHiddenEntry(name: string): boolean {
+  return name.startsWith('.');
+}
 
 /**
  * Default ignore patterns for directory scanning (optional, can be overridden).
@@ -60,10 +60,6 @@ export const scanDirectory = async (
     logPrefix = '',
   } = options;
 
-  // Always merge system ignore patterns with user-provided patterns
-  // System patterns are checked first to ensure system files are never included
-  const allIgnorePatterns = [...SYSTEM_IGNORE_PATTERNS, ...ignorePatterns];
-
   try {
     const entries = await readdir(dirPath, { withFileTypes: true });
 
@@ -72,15 +68,19 @@ export const scanDirectory = async (
       const fullPath = join(dirPath, entry.name);
       const localPath = fullPath.replace(commandDir, '');
 
-      // Apply ignore patterns - system patterns are always checked first
-      const matchingPattern = allIgnorePatterns.find((pattern) => pattern.test(localPath));
+      if (isHiddenEntry(entry.name)) {
+        if (logLevel === 'debug') {
+          console.debug(`${logPrefix}${localPath} - ignoring because it matches system ignore pattern`);
+        }
+        return false;
+      }
+
+      // search starts at zero and preserves lastIndex, including for global and sticky patterns.
+      const matchingPattern = ignorePatterns.find((pattern) => localPath.search(pattern) !== -1);
       if (matchingPattern) {
         if (logLevel === 'debug') {
-          const isSystemPattern = SYSTEM_IGNORE_PATTERNS.some((pattern) => pattern.test(localPath));
-          // biome-ignore lint/security/noSecrets: This is not a secret, it's a descriptive string for logging
-          const patternType = isSystemPattern ? 'system ignore pattern' : 'ignorePattern';
           console.debug(
-            `${logPrefix}${localPath} - ignoring because it matches ${patternType}: ${matchingPattern.toString()}`,
+            `${logPrefix}${localPath} - ignoring because it matches ignorePattern: ${matchingPattern.toString()}`,
           );
         }
         return false;

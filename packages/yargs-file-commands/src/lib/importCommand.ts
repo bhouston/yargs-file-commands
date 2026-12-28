@@ -71,6 +71,14 @@ export interface ImportCommandOptions {
 }
 
 /**
+ * @ensures name !== '$default' || result === '$0'
+ * @ensures name === '$default' || result === name
+ */
+function commandNameFromFile(name: string): string {
+  return name === '$default' ? '$0' : name;
+}
+
+/**
  * Imports a command module from a file
  * @async
  * @param {string} filePath - Path to the command file
@@ -125,13 +133,10 @@ export const importCommandFromFile = async (
     );
   }
 
-  // Check if this is the default command
-  const isDefault = name === '$default';
-
   // First try to use a CommandModule object exported as `command` or `default`
   const importedRecord = imported as Record<string, unknown>;
   const moduleExport = [importedRecord.command, importedRecord.default].find(
-    (value) => typeof value === 'object' && value !== null,
+    (value) => typeof value === 'object' && value !== null && !Array.isArray(value),
   );
   if (moduleExport) {
     const commandModule = moduleExport as CommandModule;
@@ -143,7 +148,7 @@ export const importCommandFromFile = async (
     // Build a new object; the imported module is cached by Node and must not be mutated.
     // Fall back to the filename (or $0 for the default command) when no command is given.
     return {
-      command: commandModule.command || (isDefault ? '$0' : name),
+      command: commandModule.command || commandNameFromFile(name),
       describe: commandModule.describe,
       builder: commandModule.builder,
       handler: commandModule.handler,
@@ -156,7 +161,7 @@ export const importCommandFromFile = async (
   const handlerModule = importedRecord as CommandImportModule;
 
   const command = {
-    command: handlerModule.command ?? (isDefault ? '$0' : name),
+    command: handlerModule.command ?? commandNameFromFile(name),
     describe: handlerModule.describe,
     aliases: handlerModule.aliases,
     builder: handlerModule.builder,

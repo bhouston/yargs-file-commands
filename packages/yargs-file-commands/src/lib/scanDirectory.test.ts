@@ -216,11 +216,7 @@ describe('scanDirectory', () => {
 
       // Should find valid.ts
       expect(files.some((f) => f.includes('valid.ts'))).toBe(true);
-      // Note: System ignore patterns are applied, but path normalization with leading slashes
-      // may affect pattern matching. The important thing is that the system ignore pattern
-      // logic is in place and tested through other means.
-      // .DS_Store files don't have .ts extension so they wouldn't be included anyway
-      expect(files.some((f) => f.includes('.DS_Store'))).toBe(false);
+      expect(files).toEqual([path.join(tempDir, 'valid.ts')]);
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
@@ -241,9 +237,7 @@ describe('scanDirectory', () => {
 
       // Should find valid.ts
       expect(files.some((f) => f.includes('valid.ts'))).toBe(true);
-      // Note: Hidden directories are ignored by system patterns, but path normalization
-      // may affect how the pattern matching works. The important thing is that
-      // system ignore patterns are applied.
+      expect(files).toEqual([path.join(tempDir, 'valid.ts')]);
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
@@ -264,13 +258,7 @@ describe('scanDirectory', () => {
         logLevel: 'debug',
       });
 
-      // Check that debug logging was called (may include system ignore pattern logging)
-      // The hidden file should be ignored, and if debug logging is enabled,
-      // we should see some debug output
-      expect(consoleSpy).toHaveBeenCalled();
-      // Note: System ignore pattern logging may or may not appear depending on
-      // how the path matching works, but debug logging should be present
-
+      expect(consoleSpy).toHaveBeenCalledWith(expect.stringContaining('system ignore pattern'));
       consoleSpy.mockRestore();
     } finally {
       await rm(tempDir, { recursive: true, force: true });
@@ -307,6 +295,20 @@ describe('scanDirectory', () => {
     }
   });
 
+  it('tests each file independently with a global ignore pattern', async () => {
+    const tempDir = path.join(tmpdir(), `yargs-test-${randomUUID()}`);
+    await mkdir(tempDir);
+    try {
+      await writeFile(path.join(tempDir, 'skip1.ts'), '');
+      await writeFile(path.join(tempDir, 'skip2.ts'), '');
+      const pattern = /skip/g;
+      expect(await scanDirectory(tempDir, tempDir, { ignorePatterns: [pattern] })).toEqual([]);
+      expect(pattern.lastIndex).toBe(0);
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
   it('should handle mix of system and custom ignore patterns', async () => {
     const tempDir = path.join(tmpdir(), `yargs-test-${randomUUID()}`);
     await mkdir(tempDir, { recursive: true });
@@ -326,7 +328,7 @@ describe('scanDirectory', () => {
       // Custom ignore pattern should work - ignore.ts should not be included
       const ignoredFiles = files.filter((f) => f.includes('ignore.ts'));
       expect(ignoredFiles.length).toBe(0);
-      // Note: System ignore patterns are applied, but path normalization may affect matching
+      expect(files).toEqual([path.join(tempDir, 'valid.ts')]);
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
@@ -363,11 +365,7 @@ describe('scanDirectory', () => {
       // Should find both valid files
       expect(files.some((f) => f.includes('valid.ts') && !f.includes('valid2'))).toBe(true);
       expect(files.some((f) => f.includes('valid2.ts'))).toBe(true);
-      // Hidden file should not be included (system ignore pattern)
-      // Note: The hidden file path contains `.hidden` which should be ignored
-      // But the check might need to account for how paths are normalized
-      // For now, we verify the valid files are found
-      expect(files.length).toBeGreaterThanOrEqual(2);
+      expect(files).toHaveLength(2);
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
