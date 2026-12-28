@@ -8,6 +8,7 @@
   <a href="https://npmjs.com/package/yargs-file-commands"><img src="https://img.shields.io/npm/v/yargs-file-commands.svg" alt="npm package"></a>
   <a href="https://www.npmtrends.com/yargs-file-commands"><img src="https://img.shields.io/npm/dw/yargs-file-commands.svg" alt="npm downloads"></a>
   <a href="https://codecov.io/gh/bhouston/yargs-file-commands"><img src="https://codecov.io/gh/bhouston/yargs-file-commands/branch/main/graph/badge.svg" alt="coverage"></a>
+  <a href="https://github.com/bhouston/yargs-file-commands/actions/workflows/verify.yml"><img src="https://raw.githubusercontent.com/bhouston/yargs-file-commands/rattlescript-badges/verified.svg" alt="RattleScript verified coverage in selected modules"></a>
   <a href="https://discord.gg/fwupDN493R"><img src="https://img.shields.io/badge/chat-discord-blue?style=flat&logo=discord" alt="discord chat"></a>
   <a href="https://yargs-file-commands.ben3d.ca/"><img src="https://img.shields.io/badge/docs-read-blue?style=flat" alt="documentation"></a>
 </p>

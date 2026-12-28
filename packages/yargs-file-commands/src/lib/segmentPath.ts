@@ -17,6 +17,15 @@
  * // Returns: ['hello', 'world']
  */
 
+/**
+ * @ensures !result || segment.length > 0
+ * @ensures !result || segment !== 'command'
+ * @ensures result || segment === '' || segment === 'command'
+ */
+function isCommandSegment(segment: string): boolean {
+  return segment !== '' && segment !== 'command';
+}
+
 // Top-level regex patterns for performance
 const LEADING_SLASHES_REGEX = /^[/\\\\]+/;
 const PATH_SEPARATOR_REGEX = /[/\\\\]/;
@@ -33,7 +42,7 @@ export const segmentPath = (fullPath: string, baseDir: string): string[] => {
   const processedSegments = allSegments
     .flatMap((segment) => segment.split('.'))
     // Filter out empty segments and 'command'
-    .filter((segment) => segment !== '' && segment !== 'command');
+    .filter(isCommandSegment);
 
   return processedSegments;
 };
