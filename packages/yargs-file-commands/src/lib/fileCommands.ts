@@ -107,16 +107,9 @@ const scanCommands = async (options: FileCommandsOptions): Promise<Command[]> =>
     const seen = new Map<string, string>();
     return filePaths.map((filePath): Command => {
       const localPath = path.relative(commandDir, filePath);
-      const segments = segmentPath(filePath, commandDir);
-
-      // Remove extension (last segment) if there are multiple segments
-      // If there's only one segment, it means the file has no name (e.g., .js)
-      if (segments.length > 1) {
-        segments.pop(); // remove extension.
-      } else if (segments.length === 0) {
-        throw new Error(`No segments found for file: ${filePath}`);
-      }
-
+      // Strip the actual extension before filtering out the command marker.
+      const stem = filePath.slice(0, -path.extname(filePath).length);
+      const segments = segmentPath(stem, commandDir);
       const lastSegment = segments[segments.length - 1];
       if (lastSegment === undefined) {
         throw new Error(`No segments found for file: ${filePath}`);

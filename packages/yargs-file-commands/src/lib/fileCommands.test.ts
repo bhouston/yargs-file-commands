@@ -68,6 +68,15 @@ const runCli = async (commandDirs: string[], argv: string[]) => {
 };
 
 describe('fileCommands', () => {
+  it('rejects a root command marker instead of registering the extension as a name', async () => {
+    const dir = await makeTree({ 'command.js': 'export const handler = () => {};' });
+    try {
+      await expect(fileCommands({ commandDirs: [dir] })).rejects.toThrow(/No segments found for file: .*command\.js/);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
   it('uses equivalent absolute command paths consistently', async () => {
     const dir = await makeTree({ 'hello.js': 'export const handler = () => {};' });
     try {
