@@ -55,6 +55,15 @@ export const DefaultFileCommandsOptions: Required<Omit<FileCommandsOptions, 'dem
 };
 
 /**
+ * @ensures extensions.length !== 0 || result
+ * @ensures !result || extensions.every(ext => ext.startsWith('.'))
+ * @ensures result || extensions.some(ext => !ext.startsWith('.'))
+ */
+function validExtensions(extensions: readonly string[]): boolean {
+  return extensions.every((ext) => ext.startsWith('.'));
+}
+
+/**
  * Scans `commandDirs` and returns every command file with a loader for its module.
  * Nothing is imported here.
  */
@@ -65,7 +74,7 @@ const scanCommands = async (options: FileCommandsOptions): Promise<Command[]> =>
   };
 
   // validate extensions have dots in them
-  if (fullOptions.extensions.some((ext) => !ext.startsWith('.'))) {
+  if (!validExtensions(fullOptions.extensions)) {
     throw new Error(`Invalid extensions provided, must start with a dot: ${fullOptions.extensions.join(', ')}`);
   }
   // check for empty list of directories to scan
@@ -87,8 +96,8 @@ const scanCommands = async (options: FileCommandsOptions): Promise<Command[]> =>
         console.debug(`Scanning directory for commands: ${fullPath}`);
       }
 
-      const filePaths = await scanDirectory(commandDir, commandDir, fullOptions);
-      return { commandDir, filePaths };
+      const filePaths = await scanDirectory(fullPath, fullPath, fullOptions);
+      return { commandDir: fullPath, filePaths };
     }),
   );
 

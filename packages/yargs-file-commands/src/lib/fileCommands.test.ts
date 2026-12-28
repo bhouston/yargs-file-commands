@@ -68,6 +68,29 @@ const runCli = async (commandDirs: string[], argv: string[]) => {
 };
 
 describe('fileCommands', () => {
+  it('uses equivalent absolute command paths consistently', async () => {
+    const dir = await makeTree({ 'hello.js': 'export const handler = () => {};' });
+    try {
+      const commands = await fileCommands({ commandDirs: [dir + '/./'] });
+      expect(commands.map((c) => c.command)).toEqual(['hello']);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('preserves array command names and the handler exported alongside them', async () => {
+    const dir = await makeTree({
+      'hello.js': "export const command = ['hi', 'hello']; export const handler = () => {};",
+    });
+    try {
+      const commands = await fileCommands({ commandDirs: [dir] });
+      expect(commands[0]?.command).toEqual(['hi', 'hello']);
+      expect(commands[0]?.handler).toBeTypeOf('function');
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
   it('should load commands from directory structure', async () => {
     const commands = await fileCommands({
       commandDirs: [path.join(__dirname, 'fixtures', 'commands')],
