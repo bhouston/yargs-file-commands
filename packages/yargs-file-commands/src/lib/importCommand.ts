@@ -73,6 +73,8 @@ export interface ImportCommandOptions {
 /**
  * @ensures name !== '$default' || result === '$0'
  * @ensures name === '$default' || result === name
+ * @ensures name !== '$0' && name !== '$default' || result === '$0'
+ * @ensures result !== '$default'
  */
 function commandNameFromFile(name: string): string {
   return name === '$default' ? '$0' : name;
