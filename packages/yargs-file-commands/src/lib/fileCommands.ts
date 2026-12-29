@@ -5,7 +5,7 @@ import type { CommandModule } from 'yargs';
 import { buildSegmentTree, createCommand, logCommandTree } from './buildSegmentTree.js';
 import type { Command } from './Command.js';
 import { importCommandFromFile } from './importCommand.js';
-import { type ScanDirectoryOptions, scanDirectory } from './scanDirectory.js';
+import { DEFAULT_IGNORE_PATTERNS, type ScanDirectoryOptions, scanDirectory } from './scanDirectory.js';
 import { segmentPath } from './segmentPath.js';
 import { validatePositionals } from './validatePositionals.js';
 
@@ -38,11 +38,7 @@ export const DefaultFileCommandsOptions: Required<Omit<FileCommandsOptions, 'dem
    * Note: System files (files starting with '.') are ALWAYS ignored regardless of these patterns.
    * These defaults can be overridden by providing your own ignorePatterns.
    */
-  ignorePatterns: [
-    /\.(?:test|spec)\.[jt]s$/, // Test files
-    /__(?:test|spec)__/, // Test directories
-    /\.d\.ts$/, // TypeScript declaration files
-  ],
+  ignorePatterns: [...DEFAULT_IGNORE_PATTERNS],
 
   /** Default logging level */
   logLevel: 'info',

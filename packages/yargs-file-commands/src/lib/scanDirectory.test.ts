@@ -5,11 +5,36 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it, vi } from 'vitest';
 
+import { DefaultFileCommandsOptions } from '../lib/fileCommands.js';
 import { scanDirectory } from '../lib/scanDirectory.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 describe('scanDirectory', () => {
+  it('skips nested test directories by default but honors an explicit override', async () => {
+    const root = path.join(tmpdir(), `yargs-test-${randomUUID()}`);
+    const groups = ['__test__', '__tests__', '__spec__', '__specs__', 'my__tests__tools'];
+    try {
+      for (const group of groups) {
+        const dir = path.join(root, 'admin', group);
+        await mkdir(dir, { recursive: true });
+        await writeFile(path.join(dir, 'example.js'), '');
+      }
+      const expected = [path.join(root, 'admin', 'my__tests__tools', 'example.js')];
+      expect(await scanDirectory(root, root)).toEqual(expected);
+      const { ignorePatterns } = DefaultFileCommandsOptions;
+      expect(await scanDirectory(root, root, { ignorePatterns })).toEqual(expected);
+      expect(await scanDirectory(root, root, { ignorePatterns: [] })).toHaveLength(groups.length);
+      for (const sep of ['/', '\\']) {
+        expect(
+          ignorePatterns.some((pattern) => ['admin', '__tests__', 'example.js'].join(sep).search(pattern) !== -1),
+        ).toBe(true);
+      }
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
   it('should find all command files in directory', async () => {
     const commandsDir = path.join(__dirname, 'fixtures', 'commands');
     console.log('Scan Directory: ', commandsDir);
