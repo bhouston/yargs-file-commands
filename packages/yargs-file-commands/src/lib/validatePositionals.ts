@@ -87,6 +87,7 @@ export async function extractPositionalsFromBuilder(builder: CommandBuilder | un
  * @ensures result.length <= registered.length
  * @ensures result.every(name => !declared.includes(name) && registered.includes(name))
  * @ensures registered.every(name => declared.includes(name) || result.includes(name))
+ * @ensures declared.length !== 0 || result.length === registered.length
  */
 function missingPositionals(registered: readonly string[], declared: readonly string[]): string[] {
   return registered.filter((name) => !declared.includes(name));
