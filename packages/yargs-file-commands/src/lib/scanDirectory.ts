@@ -29,9 +29,10 @@ function isHiddenEntry(name: string): boolean {
  * These patterns match common files that should not be treated as command files.
  * System ignore patterns are always applied in addition to these defaults.
  */
-const DEFAULT_IGNORE_PATTERNS: RegExp[] = [
+export const DEFAULT_IGNORE_PATTERNS: readonly RegExp[] = [
   /\.(?:test|spec)\.[jt]s$/, // Test files
-  /__(?:test|spec)__/, // Test directories
+  /__(?:test|spec)__/, // Preserve legacy substring matches.
+  /(?:^|[/\\])__(?:tests|specs)__(?:[/\\]|$)/, // Plural test directory names.
   /\.d\.ts$/, // TypeScript declaration files
 ];
 

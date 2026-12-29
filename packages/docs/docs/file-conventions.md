@@ -52,7 +52,7 @@ export default defineCommand({
 
 The default extensions are `.js` and `.ts`. When running compiled code, set `extensions: ['.js']` and point at the output directory. Other extensions, such as `.mjs`, must be enabled explicitly.
 
-The default ignore patterns skip `.test.js`, `.test.ts`, `.spec.js`, `.spec.ts`, test/spec directories and `.d.ts` files. Supplying `ignorePatterns` replaces the defaults; include any defaults you still need. Keep shared utility modules outside the scanned commands directory, or ignore them explicitly.
+The default ignore patterns skip `.test.js`, `.test.ts`, `.spec.js`, `.spec.ts`, `__test__`, `__tests__`, `__spec__` and `__specs__` directories and `.d.ts` files. Supplying `ignorePatterns` replaces the defaults; include any defaults you still need. Keep shared utility modules outside the scanned commands directory, or ignore them explicitly.
 
 ## Lazy loading
 
