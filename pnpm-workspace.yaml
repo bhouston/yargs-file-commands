@@ -22,8 +22,8 @@ allowBuilds:
 minimumReleaseAgeExclude:
   - '@clidoc/core@1.1.0'
   - '@clidoc/yargs@1.1.0'
-  - '@rattlescript/cli@0.0.17'
-  - '@rattlescript/core@0.0.17'
+  - 'verifyscript@0.0.19'
+  - '@verifyscript/core@0.0.19'
 
 # TypeDoc 0.28.20 uses the removed minimatch.matchOne API for partial paths.
 patchedDependencies:
