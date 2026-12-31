@@ -1,5 +1,10 @@
 # Documentation website
 
+<p align="center">
+  <a href="https://codecov.io/gh/bhouston/yargs-file-commands"><img src="https://codecov.io/gh/bhouston/yargs-file-commands/branch/main/graph/badge.svg" alt="coverage"></a>
+  <a href="https://github.com/bhouston/yargs-file-commands/actions/workflows/verify.yml"><img src="https://raw.githubusercontent.com/bhouston/yargs-file-commands/verifyscript-badges/verified.svg" title="Repository verification coverage" alt="VerifyScript verified coverage in selected modules"></a>
+</p>
+
 From the repository root:
 
 ```sh
