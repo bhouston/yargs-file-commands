@@ -10,7 +10,7 @@
     "clean": "rm -rf .nx node_modules packages/*/node_modules packages/*/dist packages/*/build",
     "cloc": "npx cloc * --exclude-dir=node_modules,dist,.nx,.next,build",
     "tsc": "pnpm -r tsc",
-    "verify": "vsc --project packages/yargs-file-commands",
+    "verify": "vsc",
     "test": "vitest run --coverage",
     "format": "oxfmt .",
     "lint": "oxlint --type-aware --type-check .",
